@@ -41,9 +41,6 @@ def build_graph():
         },
     )
 
-    # Both report nodes converge here. LangGraph waits for every active
-    # branch to finish before running a shared downstream node, so when
-    # both tools ran, Summarize_Node only fires once both reports are ready.
     builder.add_edge("Company_Report_Node", "Summarize_Node")
     builder.add_edge("Market_Report_Node", "Summarize_Node")
     builder.add_edge("Summarize_Node", END)

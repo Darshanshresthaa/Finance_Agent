@@ -33,11 +33,7 @@ class State(BaseModel):
 
     decider: Literal["llm", "tools"] | None = None
 
-    # Which tool(s) the classifier decided to call. A list because a single
-    # question (e.g. "fundamentals and live price of AAPL") can require both.
-    tool_choices: list[Literal["get_company_information", "get_company_livemarket"]] = Field(
-        default_factory=list
-    )
+    tool_choice: Literal["get_company_information", "get_company_livemarket"] | None = None
 
     company_request: CompanyRequest = Field(default_factory=CompanyRequest)
     company_details: CompanyDetails = Field(default_factory=CompanyDetails)
@@ -45,3 +41,8 @@ class State(BaseModel):
 
     company_report: str = ""
     market_report: str = ""
+    
+    tools_called: list[str] = Field(
+        default_factory=list,
+        description="Names of all tools executed during the workflow."
+    )
