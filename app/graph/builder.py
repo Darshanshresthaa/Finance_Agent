@@ -8,6 +8,7 @@ from app.graph.nodes import (
     route_after_tool,
     company_report_node,
     live_market_report_node,
+    summarize_node,
 )
 
 
@@ -18,6 +19,7 @@ def build_graph():
     builder.add_node("Tool_Node", tool_node)
     builder.add_node("Company_Report_Node", company_report_node)
     builder.add_node("Market_Report_Node", live_market_report_node)
+    builder.add_node("Summarize_Node", summarize_node)
 
     builder.add_edge(START, "Classifier_Node")
 
@@ -39,8 +41,12 @@ def build_graph():
         },
     )
 
-    builder.add_edge("Company_Report_Node", END)
-    builder.add_edge("Market_Report_Node", END)
+    # Both report nodes converge here. LangGraph waits for every active
+    # branch to finish before running a shared downstream node, so when
+    # both tools ran, Summarize_Node only fires once both reports are ready.
+    builder.add_edge("Company_Report_Node", "Summarize_Node")
+    builder.add_edge("Market_Report_Node", "Summarize_Node")
+    builder.add_edge("Summarize_Node", END)
 
     return builder.compile()
 
